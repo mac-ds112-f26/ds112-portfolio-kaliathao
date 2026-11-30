@@ -2,4 +2,105 @@
 title: "Personal Visualization Journey"
 ---
 
-Add content here
+```{r}
+library(tidyverse)
+library(scales)
+library(lubridate)
+screen <- read.csv("/Users/kaliathao/Desktop/GitHub/ds112-portfolio-kaliathao/pvj/COMP. SCI. Personal Viz. Data - Sheet1.csv")
+```
+
+
+```{r}
+# Making my first viz
+
+
+#| fig-cap: "Seeing how total amount of steps change throughout the month and it's relationship with total amount of steps."
+
+#| fig-alt: "In the scatter plot, most points fall 50 and 300 for total cholesterol. There isn't a moving trend. The pattern ispretty steady. However, there do seem to be more outliers in the 30-50 age range. In the aspect of race, It's hard to see the different races. However, it can be seen that there issn't much variation. The trends of total cholesterol based on age are quite similar across different races."
+
+screen_new <-screen |> 
+  mutate(
+    Date = as.Date(Date, format = "%b %d"),
+    hours = as.numeric(str_extract(Total.amount.of.Screen.Time, "\\d+(?=h)")),
+    mins  = as.numeric(str_extract(Total.amount.of.Screen.Time, "\\d+(?=\\s*m)")),
+    screen_hours = hours + (mins / 60),
+    steps_num = parse_number(as.character(Total.Number.of.Steps))
+  )
+
+ggplot(screen_new, aes(x = Date, y = screen_hours, color = steps_num)) +
+  geom_point() +
+  scale_color_viridis_c() +
+  scale_x_date(date_breaks = "5 days", date_labels = "%b %d") +
+  scale_y_continuous(
+    limits = c(0, 24),
+    breaks = seq(0, 24, by = 4),
+    labels = function(x) paste0(x, "h")
+  ) +
+  labs(
+    x = "Date",
+    y = "Total Amount of Screen Time",
+    title = "How Total Steps Change throughout the Month and its Relationship with Step Count",
+    color = "Total Step Count" )
+```
+```{r}
+# Second viz experiment
+
+screen |> 
+  
+
+ggplot(screen, aes(x =  Total.amount.of.Screen.Time, y = Total.Number.of.Steps, color = Day.of.the.Week)) +
+  geom_point() +
+  labs(x = "Total Amount of Screen Time", y = "Total Number of Steps", title = "Total Screen Time and its Relationship with Step Count", fill = "Day of the Week")
+```
+```{r}
+# Making my first viz
+
+
+#| fig-cap: "Seeing how total amount of steps change throughout the month and it's relationship with total amount of steps."
+
+#| fig-alt: "In the scatter plot, most points fall as 24 hours of screen tim, especially in the end of October and the middle of November.The outliers fall between 4 and 20 hours. Most points also have a mid to lower step count amount (1000 to 6000 range). "
+
+screen_new <- screen |>
+  mutate(
+    Date = if (inherits(Date, c("Date", "POSIXt"))) {
+      as.Date(Date)
+    } else {
+      as.Date(parse_date_time(as.character(Date), orders = c("ymd", "mdy", "dmy", "bd", "Bd", "md")))
+    },
+    hours = as.numeric(str_extract(Total.amount.of.Screen.Time, "\\d+(?=h)")),
+    mins  = as.numeric(str_extract(Total.amount.of.Screen.Time, "\\d+(?=\\s*m)")),
+    screen_hours = hours + (mins / 60),
+    steps_num = parse_number(as.character(Total.Number.of.Steps))
+  )
+
+ggplot(screen_new, aes(x = Date, y = screen_hours)) +
+  geom_point(
+    aes(color = steps_num, shape = is.na(steps_num)),
+    size = 3,
+    stroke = 1.2
+  ) +
+  scale_color_viridis_c(na.value = "grey") +
+  scale_shape_manual(
+    name = "Data Status",
+    values = c(`FALSE` = 16, `TRUE` = 1), # 16 = solid circle, 1 = hollow circle (or use 4 for an X)
+    labels = c(`FALSE` = "Recorded", `TRUE` = "Missing Step Count")
+  ) +
+  scale_x_date(date_breaks = "5 days", date_labels = "%b %d") +
+  scale_y_continuous(
+    limits = c(0, 24),
+    breaks = seq(0, 24, by = 4),
+    labels = function(x) paste0(x, "h")
+  ) +
+  labs(
+    subtitle = "Step count tends to be lower when total screen time is higher,\nespecially when reaching 24 hours of total screen time.",
+    caption = "Kalia Thao | modified: November 23rd, 2026 | Data Sources: Apple Screen Time, StepsApp",
+    x = NULL,
+    y = "Total Screen Time",
+    title = "Total Screen Time in a Month and its Relationship with Step Count",
+    color = "Total Step Count"
+  ) +
+  theme_classic()
+
+
+```
+
